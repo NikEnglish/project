@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Графики функций | Интерактивное обучение</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .app {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 24px;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 16px;
+        }
+
+        .mode-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .mode-btn.active {
+            background: #1e293b;
+            color: white;
+        }
+
+        #content {
+            min-height: 500px;
+            transition: opacity 0.3s;
+        }
+
+        /* Общие стили для карточек и канваса */
+        .canvas-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid #eef2f6;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .info-text {
+            color: #475569;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-radius: 20px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .btn-primary {
+            background: #1e293b;
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #0f172a;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Стили для теста */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .option-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .option-card:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .feedback {
+            margin-top: 16px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            padding: 12px;
+            border-radius: 40px;
+            background: #f1f5f9;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background: #dbeafe;
+            color: #1e3a8a;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Свободный режим */
+        .func-list {
+            margin-top: 20px;
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px;
+        }
+
+        .func-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 40px;
+            margin-bottom: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .func-item span {
+            font-family: monospace;
+            font-size: 1.1rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .remove-func {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: #94a3b8;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .remove-func:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            background: white;
+            transition: 0.15s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .free-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .free-controls .btn {
+            white-space: nowrap;
+        }
+
+        .step-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #eef2f6;
+            margin-bottom: 16px;
+        }
+
+        .step-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <nav>
+            <button class="mode-btn active" data-mode="learn">📘 Обучение</button>
+            <button class="mode-btn" data-mode="test">🧪 Тест</button>
+            <button class="mode-btn" data-mode="free">🎨 Свободный режим</button>
+        </nav>
+        <main id="content"></main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.7.0/math.min.js"></script>
+    <script>
+        (function() {
+            // ----- Глобальные настройки графиков -----
+            const X_MIN = -10;
+            const X_MAX = 10;
+            const Y_MIN = -10;
+            const Y_MAX = 10;
+            const WIDTH = 600;
+            const HEIGHT = 600;
+            const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+
+            // ----- Состояние приложения -----
+            let currentMode = 'learn'; // 'learn', 'test', 'free'
+            let freeGraphs = [];        // массив объектов { expr, func, color, progress }
+            let animationFrame = null;
+            let testQuestion = null;
+            let testCanvasCtx = null;
+
+            // ----- Вспомогательные функции для рисования -----
+            function drawGrid(ctx) {
+                const w = WIDTH, h = HEIGHT;
+                ctx.clearRect(0, 0, w, h);
+                
+                // Светлая сетка
+                ctx.strokeStyle = '#e9eef3';
+                ctx.lineWidth = 0.5;
+                
+                // Вертикальные линии
+                for (let x = X_MIN; x <= X_MAX; x += 1) {
+                    if (x === 0) continue;
+                    const px = (x - X_MIN) / (X_MAX - X_MIN) * w;
+                    ctx.beginPath();
+                    ctx.moveTo(px, 0);
+                    ctx.lineTo(px, h);
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.stroke();
+                }
+                
+                // Горизонтальные линии
+                for (let y = Y_MIN; y <= Y_MAX; y += 1) {
+                    if (y === 0) continue;
+                    const py = h - (y - Y_MIN) / (Y_MAX - Y_MIN) * h;
+                    ctx.beginPath();
+                    ctx.moveTo(0, py);
+                    ctx.lineTo(w, py);
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.stroke();
+                }
+                
+                // Оси (жирнее)
+                ctx.beginPath();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                
+                // Ось Y
+                const zeroX = (0 - X_MIN) / (X_MAX - X_MIN) * w;
+                ctx.moveTo(zeroX, 0);
+                ctx.lineTo(zeroX, h);
+                
+                // Ось X
+                const zeroY = h - (0 - Y_MIN) / (Y_MAX - Y_MIN) * h;
+                ctx.moveTo(0, zeroY);
+                ctx.lineTo(w, zeroY);
+                ctx.stroke();
+
+                // Подписи осей (очень минималистично)
+                ctx.font = '12px Inter, sans-serif';
+                ctx.fillStyle = '#64748b';
+                ctx.fillText('x', w - 20, zeroY - 10);
+                ctx.fillText('y', zeroX + 10, 20);
+            }
+
+            // Рисование одной функции с прогрессом (от 0 до 1)
+            function drawFunction(ctx, func, color, progress) {
+                if (!func || progress <= 0) return;
+                
+                const w = WIDTH, h = HEIGHT;
+                const step = (X_MAX - X_MIN) / w; // примерно 1 пиксель по x
+                
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                
+                let firstPoint = true;
+                let prevY = null;
+                
+                // Рисуем только до progress * ширины
+                const maxX = X_MIN + (X_MAX - X_MIN) * progress;
+                
+                for (let px = 0; px <= w; px++) {
+                    const x = X_MIN + (px / w) * (X_MAX - X_MIN);
+                    if (x > maxX) break;
+                    
+                    let y;
+                    try {
+                        y = func(x);
+                    } catch (e) {
+                        prevY = null;
+                        firstPoint = true;
+                        continue;
+                    }
+                    
+                    if (y === null || y === undefined || isNaN(y) || !isFinite(y)) {
+                        prevY = null;
+                        firstPoint = true;
+                        continue;
+                    }
+                    
+                    const py = h - (y - Y_MIN) / (Y_MAX - Y_MIN) * h;
+                    
+                    if (py < 0 || py > h) {
+                        prevY = null;
+                        firstPoint = true;
+                        continue;
+                    }
+                    
+                    if (firstPoint) {
+                        ctx.moveTo(px, py);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                    prevY = y;
+                }
+                
+                ctx.stroke();
+            }
+
+            // Перерисовать все графики в свободном режиме
+            function redrawFreeCanvas() {
+                const canvas = document.getElementById('free-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                drawGrid(ctx);
+                
+                freeGraphs.forEach((g, index) => {
+                    if (g.progress > 0) {
+                        drawFunction(ctx, g.func, g.color, g.progress);
+                    }
+                });
+            }
+
+            // Анимация прогресса (для новых графиков)
+            function animateFreeGraphs() {
+                let anyLeft = false;
+                freeGraphs.forEach(g => {
+                    if (g.progress < 1) {
+                        anyLeft = true;
+                        g.progress = Math.min(1, g.progress + 0.02); // скорость анимации
+                    }
+                });
+                
+                redrawFreeCanvas();
+                
+                if (anyLeft) {
+                    animationFrame = requestAnimationFrame(animateFreeGraphs);
+                } else {
+                    if (animationFrame) {
+                        cancelAnimationFrame(animationFrame);
+                        animationFrame = null;
+                    }
+                }
+            }
+
+            // Добавить новый график в свободный режим
+            function addFreeGraph(exprStr) {
+                // Парсим выражение с помощью math.js
+                let func;
+                try {
+                    const compiled = math.compile(exprStr);
+                    func = (x) => compiled.evaluate({ x: x });
+                } catch (e) {
+                    alert('Ошибка в выражении: ' + e.message);
+                    return false;
+                }
+                
+                // Проверим, работает ли функция при x=0
+                try {
+                    func(0);
+                } catch {
+                    alert('Функция не может быть вычислена (например, деление на ноль)');
+                    return false;
+                }
+                
+                const color = COLORS[freeGraphs.length % COLORS.length];
+                freeGraphs.push({
+                    expr: exprStr,
+                    func: func,
+                    color: color,
+                    progress: 0
+                });
+                
+                // Запускаем анимацию, если ещё не запущена
+                if (animationFrame) cancelAnimationFrame(animationFrame);
+                animationFrame = requestAnimationFrame(animateFreeGraphs);
+                
+                updateFreeList();
+                return true;
+            }
+
+            // Удалить график
+            function removeFreeGraph(index) {
+                freeGraphs.splice(index, 1);
+                if (freeGraphs.length === 0) {
+                    if (animationFrame) {
+                        cancelAnimationFrame(animationFrame);
+                        animationFrame = null;
+                    }
+                    const canvas = document.getElementById('free-canvas');
+                    if (canvas) {
+                        const ctx = canvas.getContext('2d');
+                        drawGrid(ctx);
+                    }
+                } else {
+                    // Сбрасываем прогресс оставшихся на 1 (они уже нарисованы полностью)
+                    freeGraphs.forEach(g => g.progress = 1);
+                    redrawFreeCanvas();
+                }
+                updateFreeList();
+            }
+
+            // Обновить список функций под canvas
+            function updateFreeList() {
+                const listEl = document.getElementById('func-list');
+                if (!listEl) return;
+                
+                if (freeGraphs.length === 0) {
+                    listEl.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 20px;">Пока нет графиков. Добавьте первый!</p>';
+                    return;
+                }
+                
+                let html = '';
+                freeGraphs.forEach((g, i) => {
+                    html += `
+                        <div class="func-item">
+                            <span style="background: ${g.color}20; color: ${g.color};">${g.expr}</span>
+                            <button class="remove-func" data-index="${i}">✕</button>
+                        </div>
+                    `;
+                });
+                listEl.innerHTML = html;
+                
+                // Привязываем обработчики удаления
+                listEl.querySelectorAll('.remove-func').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = e.target.dataset.index;
+                        if (index !== undefined) removeFreeGraph(parseInt(index));
+                    });
+                });
+            }
+
+            // ----- Тестовый режим -----
+            const questions = [
+                { correct: "y = 2x", func: x => 2*x, distractors: ["y = x", "y = 3x", "y = 2x + 1"] },
+                { correct: "y = x²", func: x => x*x, distractors: ["y = x³", "y = 2x²", "y = x² + 1"] },
+                { correct: "y = sin(x)", func: x => Math.sin(x), distractors: ["y = cos(x)", "y = 2sin(x)", "y = sin(2x)"] },
+                { correct: "y = |x|", func: x => Math.abs(x), distractors: ["y = x", "y = √x", "y = x²"] },
+                { correct: "y = 1/x", func: x => 1/x, distractors: ["y = x", "y = 1/x²", "y = -1/x"] }
+            ];
+
+            function generateTestQuestion() {
+                const q = { ...questions[Math.floor(Math.random() * questions.length)] };
+                // Перемешиваем варианты: правильный + дистракторы
+                const options = [q.correct, ...q.distractors];
+                for (let i = options.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [options[i], options[j]] = [options[j], options[i]];
+                }
+                return { ...q, options };
+            }
+
+            function renderTest() {
+                const q = generateTestQuestion();
+                testQuestion = q;
+                
+                const html = `
+                    <div class="canvas-container">
+                        <canvas id="test-canvas" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
+                    </div>
+                    <div class="info-text">Какой из вариантов соответствует этому графику?</div>
+                    <div class="options-grid" id="test-options">
+                        ${q.options.map(opt => `<div class="option-card" data-opt="${opt}">${opt}</div>`).join('')}
+                    </div>
+                    <div id="test-feedback" class="feedback"></div>
+                    <div class="button-group">
+                        <button class="btn btn-outline" id="next-test">Следующий вопрос ➜</button>
+                    </div>
+                `;
+                document.getElementById('content').innerHTML = html;
+                
+                const canvas = document.getElementById('test-canvas');
+                const ctx = canvas.getContext('2d');
+                drawGrid(ctx);
+                // Рисуем правильный график (полностью)
+                drawFunction(ctx, q.func, '#3b82f6', 1);
+                
+                // Обработчики вариантов
+                document.querySelectorAll('.option-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        const selected = e.target.dataset.opt;
+                        const feedbackDiv = document.getElementById('test-feedback');
+                        if (selected === q.correct) {
+                            feedbackDiv.textContent = '✅ Правильно! Молодец.';
+                            feedbackDiv.className = 'feedback correct';
+                        } else {
+                            feedbackDiv.textContent = `❌ Неверно. Попробуй ещё раз.`;
+                            feedbackDiv.className = 'feedback incorrect';
+                        }
+                    });
+                });
+                
+                document.getElementById('next-test').addEventListener('click', () => {
+                    renderTest();
+                });
+            }
+
+            // ----- Режим обучения (несколько шагов) -----
+            function renderLearning() {
+                const html = `
+                    <div class="step-card">
+                        <div class="step-title">📐 Шаг 1. Линейные функции</div>
+                        <p>График линейной функции y = kx + b — прямая линия. Коэффициент k отвечает за наклон, b — за сдвиг по y.</p>
+                        <div class="canvas-container" style="margin-top:16px;">
+                            <canvas id="learn-canvas1" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-title">📈 Шаг 2. Квадратичные функции</div>
+                        <p>y = x² — парабола. Если коэффициент при x² положительный, ветви вверх, если отрицательный — вниз.</p>
+                        <div class="canvas-container" style="margin-top:16px;">
+                            <canvas id="learn-canvas2" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-title">🌀 Шаг 3. Тригонометрия</div>
+                        <p>y = sin(x) — волна. Период 2π, амплитуда 1.</p>
+                        <div class="canvas-container" style="margin-top:16px;">
+                            <canvas id="learn-canvas3" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('content').innerHTML = html;
+                
+                // Рисуем примеры
+                const canvas1 = document.getElementById('learn-canvas1');
+                if (canvas1) {
+                    const ctx = canvas1.getContext('2d');
+                    drawGrid(ctx);
+                    drawFunction(ctx, x => 2*x + 1, '#3b82f6', 1);
+                }
+                
+                const canvas2 = document.getElementById('learn-canvas2');
+                if (canvas2) {
+                    const ctx = canvas2.getContext('2d');
+                    drawGrid(ctx);
+                    drawFunction(ctx, x => x*x - 2, '#ef4444', 1);
+                }
+                
+                const canvas3 = document.getElementById('learn-canvas3');
+                if (canvas3) {
+                    const ctx = canvas3.getContext('2d');
+                    drawGrid(ctx);
+                    drawFunction(ctx, x => Math.sin(x), '#10b981', 1);
+                }
+            }
+
+            // ----- Свободный режим -----
+            function renderFree() {
+                const html = `
+                    <div class="canvas-container">
+                        <canvas id="free-canvas" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
+                    </div>
+                    <div class="free-controls">
+                        <input type="text" id="func-input" placeholder="Например: 2*x, sin(x), x^2" value="2*x">
+                        <button class="btn btn-primary" id="add-func">➕ Добавить</button>
+                        <button class="btn btn-outline" id="clear-all">🗑 Очистить всё</button>
+                    </div>
+                    <div id="func-list" class="func-list">
+                        <!-- динамический список -->
+                    </div>
+                `;
+                document.getElementById('content').innerHTML = html;
+                
+                // Инициализация canvas
+                const canvas = document.getElementById('free-canvas');
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    drawGrid(ctx);
+                }
+                
+                // Восстанавливаем список графиков, если он был (при переключении режима)
+                if (freeGraphs.length > 0) {
+                    // Сбрасываем прогресс для анимации заново? При возврате в режим показываем всё сразу.
+                    freeGraphs.forEach(g => g.progress = 1);
+                    redrawFreeCanvas();
+                }
+                updateFreeList();
+                
+                // Обработчики
+                document.getElementById('add-func').addEventListener('click', () => {
+                    const input = document.getElementById('func-input');
+                    const expr = input.value.trim();
+                    if (expr) {
+                        addFreeGraph(expr);
+                        input.value = ''; // очищаем для нового ввода
+                    }
+                });
+                
+                document.getElementById('clear-all').addEventListener('click', () => {
+                    freeGraphs = [];
+                    if (animationFrame) {
+                        cancelAnimationFrame(animationFrame);
+                        animationFrame = null;
+                    }
+                    const canvas = document.getElementById('free-canvas');
+                    if (canvas) {
+                        const ctx = canvas.getContext('2d');
+                        drawGrid(ctx);
+                    }
+                    updateFreeList();
+                });
+                
+                // Enter в поле ввода
+                document.getElementById('func-input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        document.getElementById('add-func').click();
+                    }
+                });
+            }
+
+            // ----- Переключение режимов -----
+            function setMode(mode) {
+                currentMode = mode;
+                // Обновляем активную кнопку
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    const btnMode = btn.dataset.mode;
+                    if (btnMode === mode) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+                
+                // Останавливаем анимацию, если она была из другого режима
+                if (animationFrame) {
+                    cancelAnimationFrame(animationFrame);
+                    animationFrame = null;
+                }
+                
+                // Рендерим нужный режим
+                if (mode === 'learn') renderLearning();
+                else if (mode === 'test') renderTest();
+                else if (mode === 'free') renderFree();
+            }
+
+            // ----- Инициализация и обработчики навигации -----
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const mode = e.target.dataset.mode;
+                    setMode(mode);
+                });
+            });
+            
+            // Стартуем с режима обучения
+            setMode('learn');
+        })();
+    </script>
+</body>
+</html>
