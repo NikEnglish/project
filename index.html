@@ -3,755 +3,542 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Графики функций | Интерактивное обучение</title>
+    <title>MathGraph Pro | Полный курс и Лаборатория</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --primary: #0f172a;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
         }
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f8fafc;
-            color: #1e293b;
-            line-height: 1.5;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
 
-        .app {
-            max-width: 1000px;
+        .container {
+            max-width: 1200px;
             width: 100%;
-            background: white;
-            border-radius: 32px;
-            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+            background: var(--card);
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
-            padding: 24px;
         }
 
         nav {
             display: flex;
-            gap: 12px;
-            margin-bottom: 32px;
+            background: #fff;
+            padding: 20px 30px;
+            gap: 15px;
             border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 16px;
         }
 
-        .mode-btn {
-            background: none;
+        .nav-btn {
+            padding: 12px 24px;
             border: none;
-            padding: 10px 20px;
-            font-size: 1rem;
-            font-weight: 500;
-            color: #64748b;
-            cursor: pointer;
-            border-radius: 40px;
-            transition: all 0.2s;
-        }
-
-        .mode-btn:hover {
-            background: #f1f5f9;
-            color: #0f172a;
-        }
-
-        .mode-btn.active {
-            background: #1e293b;
-            color: white;
-        }
-
-        #content {
-            min-height: 500px;
-            transition: opacity 0.3s;
-        }
-
-        /* Общие стили для карточек и канваса */
-        .canvas-container {
-            background: #ffffff;
-            border-radius: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            padding: 20px;
-            margin-bottom: 24px;
-            border: 1px solid #eef2f6;
-        }
-
-        canvas {
-            display: block;
-            width: 100%;
-            height: auto;
-            background: white;
-            border-radius: 16px;
-            box-shadow: inset 0 1px 4px rgba(0,0,0,0.05);
-        }
-
-        .info-text {
-            color: #475569;
-            font-size: 1rem;
-            margin-bottom: 20px;
             background: #f8fafc;
-            padding: 16px 20px;
-            border-radius: 20px;
-            border-left: 4px solid #3b82f6;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .button-group {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 20px;
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
         }
+
+        main { padding: 40px; flex-grow: 1; }
+
+        /* Обучение */
+        .theory-section { margin-bottom: 60px; animation: fadeIn 0.5s ease; border-bottom: 1px solid #f1f5f9; padding-bottom: 40px; }
+        .theory-section:last-child { border-bottom: none; }
+        .theory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 20px; }
+        .theory-info h2 { color: var(--primary); margin-bottom: 15px; font-size: 1.8rem; }
+        .formula-tag { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-weight: 700; margin-bottom: 15px; }
+        .theory-info ul { list-style: none; margin-bottom: 20px; }
+        .theory-info li { margin-bottom: 10px; padding-left: 20px; position: relative; line-height: 1.5; }
+        .theory-info li::before { content: "•"; color: var(--accent); position: absolute; left: 0; font-weight: bold; }
+
+        /* Лаборатория */
+        .input-box { display: flex; gap: 12px; margin-bottom: 20px; }
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 18px 24px;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            font-size: 1.1rem;
+            font-family: 'JetBrains Mono', monospace;
+            outline: none;
+        }
+        
+        .layer-list { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 25px; min-height: 44px; }
+        .layer {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 10px 18px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: monospace;
+        }
+        .layer:hover { background: #fee2e2; border-color: var(--error); color: var(--error); }
+
+        /* Тест и Результаты */
+        .test-view { max-width: 800px; margin: 0 auto; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; }
+        .option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 24px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-family: monospace;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option.correct { background: #dcfce7 !important; border-color: var(--success) !important; color: #065f46; }
+        .option.wrong { background: #fee2e2 !important; border-color: var(--error) !important; color: #991b1b; }
+        
+        .results-summary { background: #fff; border-radius: 24px; padding: 30px; margin-top: 20px; border: 1px solid #e2e8f0; }
+        .result-item { display: flex; align-items: center; justify-content: space-between; padding: 15px; border-bottom: 1px solid #f1f5f9; }
+        .result-item:last-child { border-bottom: none; }
+        .result-item.fail { color: var(--error); }
+        .result-item.pass { color: var(--success); }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; }
+        .badge-wrong { background: #fee2e2; color: #ef4444; }
+        .badge-right { background: #dcfce7; color: #22c55e; }
+
+        .canvas-container {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        canvas { display: block; width: 100%; height: auto; }
 
         .btn {
-            background: white;
-            border: 1px solid #e2e8f0;
-            padding: 10px 20px;
-            border-radius: 40px;
-            font-weight: 500;
-            color: #1e293b;
-            cursor: pointer;
-            transition: all 0.15s;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-        }
-
-        .btn-primary {
-            background: #1e293b;
+            background: var(--primary);
             color: white;
             border: none;
-        }
-
-        .btn-primary:hover {
-            background: #0f172a;
-        }
-
-        .btn-outline {
-            background: white;
-            border: 1px solid #cbd5e1;
-        }
-
-        .btn-outline:hover {
-            background: #f1f5f9;
-            border-color: #94a3b8;
-        }
-
-        .btn:active {
-            transform: scale(0.98);
-        }
-
-        /* Стили для теста */
-        .options-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 12px;
-            margin: 24px 0;
-        }
-
-        .option-card {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 20px;
-            padding: 16px;
-            text-align: center;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.2rem;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.15s;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: 0.3s;
         }
 
-        .option-card:hover {
-            border-color: #3b82f6;
-            background: #eff6ff;
-            transform: translateY(-2px);
-        }
-
-        .feedback {
-            margin-top: 16px;
-            font-size: 1.1rem;
-            font-weight: 500;
-            padding: 12px;
-            border-radius: 40px;
-            background: #f1f5f9;
-            text-align: center;
-        }
-
-        .feedback.correct {
-            background: #dbeafe;
-            color: #1e3a8a;
-        }
-
-        .feedback.incorrect {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        /* Свободный режим */
-        .func-list {
-            margin-top: 20px;
-            background: #f8fafc;
-            border-radius: 20px;
-            padding: 16px;
-        }
-
-        .func-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 12px;
-            background: white;
-            border-radius: 40px;
-            margin-bottom: 8px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .func-item span {
-            font-family: monospace;
-            font-size: 1.1rem;
-            padding: 4px 12px;
-            border-radius: 20px;
-        }
-
-        .remove-func {
-            background: none;
-            border: none;
-            font-size: 1.4rem;
-            cursor: pointer;
-            color: #94a3b8;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-        }
-
-        .remove-func:hover {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 14px 18px;
-            border: 1px solid #e2e8f0;
-            border-radius: 40px;
-            font-size: 1rem;
-            font-family: 'JetBrains Mono', monospace;
-            background: white;
-            transition: 0.15s;
-        }
-
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
-        }
-
-        .free-controls {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .free-controls .btn {
-            white-space: nowrap;
-        }
-
-        .step-card {
-            background: white;
-            border-radius: 24px;
-            padding: 24px;
-            border: 1px solid #eef2f6;
-            margin-bottom: 16px;
-        }
-
-        .step-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
-    <div class="app">
-        <nav>
-            <button class="mode-btn active" data-mode="learn">📘 Обучение</button>
-            <button class="mode-btn" data-mode="test">🧪 Тест</button>
-            <button class="mode-btn" data-mode="free">🎨 Свободный режим</button>
-        </nav>
-        <main id="content"></main>
-    </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.7.0/math.min.js"></script>
-    <script>
-        (function() {
-            // ----- Глобальные настройки графиков -----
-            const X_MIN = -10;
-            const X_MAX = 10;
-            const Y_MIN = -10;
-            const Y_MAX = 10;
-            const WIDTH = 600;
-            const HEIGHT = 600;
-            const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+<div class="container">
+    <nav>
+        <button class="nav-btn active" id="btn-learn" onclick="setTab('learn')">📘 Обучение</button>
+        <button class="nav-btn" id="btn-test" onclick="setTab('test')">🧪 Тест</button>
+        <button class="nav-btn" id="btn-free" onclick="setTab('free')">🎨 Лаборатория</button>
+    </nav>
+    <main id="app-content"></main>
+</div>
 
-            // ----- Состояние приложения -----
-            let currentMode = 'learn'; // 'learn', 'test', 'free'
-            let freeGraphs = [];        // массив объектов { expr, func, color, progress }
-            let animationFrame = null;
-            let testQuestion = null;
-            let testCanvasCtx = null;
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.7.0/math.min.js"></script>
+<script>
+    // --- ПОЛНАЯ БАЗА ИЗ 100 ВОПРОСОВ ---
+    const bank = [
+        // Линейные (1-25)
+        { c: "y = x", f: x => x, cat: "lin", d: ["y = -x", "y = x²", "y = 1"] },
+        { c: "y = 2x", f: x => 2*x, cat: "lin", d: ["y = x/2", "y = 2", "y = -2x"] },
+        { c: "y = -x", f: x => -x, cat: "lin", d: ["y = x", "y = -1", "y = x²"] },
+        { c: "y = x + 3", f: x => x+3, cat: "lin", d: ["y = x - 3", "y = 3x", "y = 3"] },
+        { c: "y = x - 2", f: x => x-2, cat: "lin", d: ["y = x + 2", "y = -2x", "y = -2"] },
+        { c: "y = 0.5x", f: x => 0.5*x, cat: "lin", d: ["y = 2x", "y = x + 0.5", "y = 0.5"] },
+        { c: "y = -2x + 1", f: x => -2*x+1, cat: "lin", d: ["y = 2x + 1", "y = -2x - 1", "y = 1"] },
+        { c: "y = 3x - 4", f: x => 3*x-4, cat: "lin", d: ["y = -3x - 4", "y = 3x + 4", "y = 4"] },
+        { c: "y = -0.5x + 2", f: x => -0.5*x+2, cat: "lin", d: ["y = 0.5x + 2", "y = -2x + 0.5", "y = 2"] },
+        { c: "y = x/3", f: x => x/3, cat: "lin", d: ["y = 3x", "y = x+3", "y = 1/3"] },
+        { c: "y = 4x - 2", f: x => 4*x-2, cat: "lin", d: ["y = -4x - 2", "y = 4x + 2", "y = -2"] },
+        { c: "y = -x + 5", f: x => -x+5, cat: "lin", d: ["y = x + 5", "y = -x - 5", "y = 5"] },
+        { c: "y = 1.5x", f: x => 1.5*x, cat: "lin", d: ["y = x + 1.5", "y = 1.5", "y = -1.5x"] },
+        { c: "y = -3x", f: x => -3*x, cat: "lin", d: ["y = 3x", "y = -3", "y = x-3"] },
+        { c: "y = x + 1", f: x => x+1, cat: "lin", d: ["y = x - 1", "y = -x + 1", "y = 1"] },
+        { c: "y = 2x + 3", f: x => 2*x+3, cat: "lin", d: ["y = 2x - 3", "y = 3x + 2", "y = 3"] },
+        { c: "y = -x - 1", f: x => -x-1, cat: "lin", d: ["y = x - 1", "y = -x + 1", "y = -1"] },
+        { c: "y = 5x", f: x => 5*x, cat: "lin", d: ["y = x/5", "y = 5", "y = -5x"] },
+        { c: "y = -0.2x", f: x => -0.2*x, cat: "lin", d: ["y = 0.2x", "y = -5x", "y = -0.2"] },
+        { c: "y = x - 5", f: x => x-5, cat: "lin", d: ["y = x + 5", "y = -5x", "y = -5"] },
+        { c: "y = 3", f: x => 3, cat: "lin", d: ["y = x+3", "y = 3x", "x = 3"] },
+        { c: "y = -2", f: x => -2, cat: "lin", d: ["y = x-2", "y = -2x", "x = -2"] },
+        { c: "y = 2x - 5", f: x => 2*x-5, cat: "lin", d: ["y = -2x - 5", "y = 2x + 5", "y = -5"] },
+        { c: "y = -x + 2", f: x => -x+2, cat: "lin", d: ["y = x + 2", "y = -x - 2", "y = 2"] },
+        { c: "y = 0.1x", f: x => 0.1*x, cat: "lin", d: ["y = 10x", "y = x + 0.1", "y = 0.1"] },
 
-            // ----- Вспомогательные функции для рисования -----
-            function drawGrid(ctx) {
-                const w = WIDTH, h = HEIGHT;
-                ctx.clearRect(0, 0, w, h);
-                
-                // Светлая сетка
-                ctx.strokeStyle = '#e9eef3';
-                ctx.lineWidth = 0.5;
-                
-                // Вертикальные линии
-                for (let x = X_MIN; x <= X_MAX; x += 1) {
-                    if (x === 0) continue;
-                    const px = (x - X_MIN) / (X_MAX - X_MIN) * w;
-                    ctx.beginPath();
-                    ctx.moveTo(px, 0);
-                    ctx.lineTo(px, h);
-                    ctx.strokeStyle = '#e2e8f0';
-                    ctx.stroke();
-                }
-                
-                // Горизонтальные линии
-                for (let y = Y_MIN; y <= Y_MAX; y += 1) {
-                    if (y === 0) continue;
-                    const py = h - (y - Y_MIN) / (Y_MAX - Y_MIN) * h;
-                    ctx.beginPath();
-                    ctx.moveTo(0, py);
-                    ctx.lineTo(w, py);
-                    ctx.strokeStyle = '#e2e8f0';
-                    ctx.stroke();
-                }
-                
-                // Оси (жирнее)
-                ctx.beginPath();
-                ctx.strokeStyle = '#94a3b8';
-                ctx.lineWidth = 2;
-                
-                // Ось Y
-                const zeroX = (0 - X_MIN) / (X_MAX - X_MIN) * w;
-                ctx.moveTo(zeroX, 0);
-                ctx.lineTo(zeroX, h);
-                
-                // Ось X
-                const zeroY = h - (0 - Y_MIN) / (Y_MAX - Y_MIN) * h;
-                ctx.moveTo(0, zeroY);
-                ctx.lineTo(w, zeroY);
-                ctx.stroke();
+        // Параболы (26-50)
+        { c: "y = x²", f: x => x*x, cat: "par", d: ["y = x", "y = -x²", "y = x³"] },
+        { c: "y = -x²", f: x => -x*x, cat: "par", d: ["y = x²", "y = -x", "y = -1"] },
+        { c: "y = x² + 2", f: x => x*x+2, cat: "par", d: ["y = x² - 2", "y = (x+2)²", "y = 2x²"] },
+        { c: "y = x² - 3", f: x => x*x-3, cat: "par", d: ["y = x² + 3", "y = (x-3)²", "y = -3x²"] },
+        { c: "y = 2x²", f: x => 2*x*x, cat: "par", d: ["y = x²/2", "y = 2x", "y = x²+2"] },
+        { c: "y = 0.5x²", f: x => 0.5*x*x, cat: "par", d: ["y = 2x²", "y = x²+0.5", "y = 0.5x"] },
+        { c: "y = -2x²", f: x => -2*x*x, cat: "par", d: ["y = 2x²", "y = -x²/2", "y = -2x"] },
+        { c: "y = (x-2)²", f: x => (x-2)**2, cat: "par", d: ["y = x²-2", "y = (x+2)²", "y = x²-4"] },
+        { c: "y = (x+3)²", f: x => (x+3)**2, cat: "par", d: ["y = x²+3", "y = (x-3)²", "y = x²+9"] },
+        { c: "y = -x² + 4", f: x => -x*x+4, cat: "par", d: ["y = x²+4", "y = -x²-4", "y = 4-x"] },
+        { c: "y = x² + x", f: x => x*x+x, cat: "par", d: ["y = x²", "y = x²+1", "y = x+1"] },
+        { c: "y = 3x²", f: x => 3*x*x, cat: "par", d: ["y = x²/3", "y = 3x", "y = x²+3"] },
+        { c: "y = -0.1x²", f: x => -0.1*x*x, cat: "par", d: ["y = 0.1x²", "y = -10x²", "y = -0.1x"] },
+        { c: "y = x² - 1", f: x => x*x-1, cat: "par", d: ["y = x² + 1", "y = (x-1)²", "y = x-1"] },
+        { c: "y = -x² - 2", f: x => -x*x-2, cat: "par", d: ["y = x²-2", "y = -x²+2", "y = -2"] },
+        { c: "y = 4x²", f: x => 4*x*x, cat: "par", d: ["y = x²/4", "y = 4x", "y = x²+4"] },
+        { c: "y = (x-1)² + 1", f: x => (x-1)**2+1, cat: "par", d: ["y = (x+1)²-1", "y = x²+1", "y = x²-1"] },
+        { c: "y = 1 - x²", f: x => 1-x*x, cat: "par", d: ["y = x²-1", "y = 1-x", "y = -x²"] },
+        { c: "y = x²/4", f: x => (x*x)/4, cat: "par", d: ["y = 4x²", "y = x/4", "y = x²+0.25"] },
+        { c: "y = -3x² + 2", f: x => -3*x*x+2, cat: "par", d: ["y = 3x²+2", "y = -3x²-2", "y = 2"] },
+        { c: "y = (x+1)²", f: x => (x+1)**2, cat: "par", d: ["y = x²+1", "y = (x-1)²", "y = x+1"] },
+        { c: "y = x² - 5", f: x => x*x-5, cat: "par", d: ["y = x²+5", "y = -x²-5", "y = x-5"] },
+        { c: "y = 0.2x²", f: x => 0.2*x*x, cat: "par", d: ["y = 5x²", "y = x²+0.2", "y = 0.2x"] },
+        { c: "y = -x²/3", f: x => (-x*x)/3, cat: "par", d: ["y = x²/3", "y = -3x²", "y = -x/3"] },
+        { c: "y = x² + 4", f: x => x*x+4, cat: "par", d: ["y = x²-4", "y = -x²+4", "y = 4"] },
 
-                // Подписи осей (очень минималистично)
-                ctx.font = '12px Inter, sans-serif';
-                ctx.fillStyle = '#64748b';
-                ctx.fillText('x', w - 20, zeroY - 10);
-                ctx.fillText('y', zeroX + 10, 20);
-            }
+        // Тригонометрия (51-75)
+        { c: "y = sin(x)", f: Math.sin, cat: "trig", d: ["y = cos(x)", "y = -sin(x)", "y = x"] },
+        { c: "y = cos(x)", f: Math.cos, cat: "trig", d: ["y = sin(x)", "y = -cos(x)", "y = 1"] },
+        { c: "y = 2sin(x)", f: x => 2*Math.sin(x), cat: "trig", d: ["y = sin(2x)", "y = sin(x)+2", "y = 0.5sin(x)"] },
+        { c: "y = sin(2x)", f: x => Math.sin(2*x), cat: "trig", d: ["y = 2sin(x)", "y = sin(x/2)", "y = sin(x)+2"] },
+        { c: "y = -sin(x)", f: x => -Math.sin(x), cat: "trig", d: ["y = sin(x)", "y = cos(x)", "y = -x"] },
+        { c: "y = -cos(x)", f: x => -Math.cos(x), cat: "trig", d: ["y = cos(x)", "y = sin(x)", "y = -1"] },
+        { c: "y = sin(x) + 1", f: x => Math.sin(x)+1, cat: "trig", d: ["y = sin(x+1)", "y = sin(x)-1", "y = cos(x)+1"] },
+        { c: "y = cos(x) - 2", f: x => Math.cos(x)-2, cat: "trig", d: ["y = cos(x-2)", "y = cos(x)+2", "y = sin(x)-2"] },
+        { c: "y = 0.5cos(x)", f: x => 0.5*Math.cos(x), cat: "trig", d: ["y = cos(0.5x)", "y = 2cos(x)", "y = cos(x)+0.5"] },
+        { c: "y = sin(x/2)", f: x => Math.sin(x/2), cat: "trig", d: ["y = sin(2x)", "y = 0.5sin(x)", "y = sin(x)/2"] },
+        { c: "y = tg(x)", f: Math.tan, cat: "trig", d: ["y = sin(x)", "y = ctg(x)", "y = x³"] },
+        { c: "y = sin(x) - 1", f: x => Math.sin(x)-1, cat: "trig", d: ["y = sin(x-1)", "y = sin(x)+1", "y = -sin(x)"] },
+        { c: "y = 3sin(x)", f: x => 3*Math.sin(x), cat: "trig", d: ["y = sin(3x)", "y = sin(x)+3", "y = 3"] },
+        { c: "y = cos(2x)", f: x => Math.cos(2*x), cat: "trig", d: ["y = 2cos(x)", "y = cos(x/2)", "y = cos(x)+2"] },
+        { c: "y = sin(x + π/2)", f: x => Math.sin(x + Math.PI/2), cat: "trig", d: ["y = sin(x)", "y = cos(x)", "y = sin(x-π/2)"] },
+        { c: "y = cos(x + π)", f: x => Math.cos(x + Math.PI), cat: "trig", d: ["y = cos(x)", "y = -cos(x)", "y = sin(x)"] },
+        { c: "y = 2cos(x) - 1", f: x => 2*Math.cos(x)-1, cat: "trig", d: ["y = cos(2x)-1", "y = 2cos(x-1)", "y = cos(x)"] },
+        { c: "y = -2sin(x)", f: x => -2*Math.sin(x), cat: "trig", d: ["y = 2sin(x)", "y = sin(-2x)", "y = -sin(x)"] },
+        { c: "y = sin(x) + cos(x)", f: x => Math.sin(x)+Math.cos(x), cat: "trig", d: ["y = sin(x)", "y = cos(x)", "y = sin(2x)"] },
+        { c: "y = 1.5sin(2x)", f: x => 1.5*Math.sin(2*x), cat: "trig", d: ["y = 2sin(1.5x)", "y = 1.5sin(x)", "y = 3sin(x)"] },
+        { c: "y = sin(x)/2", f: x => Math.sin(x)/2, cat: "trig", d: ["y = sin(x/2)", "y = 2sin(x)", "y = sin(x)-0.5"] },
+        { c: "y = cos(x) + 0.5", f: x => Math.cos(x)+0.5, cat: "trig", d: ["y = cos(x+0.5)", "y = 0.5cos(x)", "y = sin(x)+0.5"] },
+        { c: "y = -tg(x)", f: x => -Math.tan(x), cat: "trig", d: ["y = tg(x)", "y = ctg(x)", "y = -sin(x)"] },
+        { c: "y = 2sin(x/2)", f: x => 2*Math.sin(x/2), cat: "trig", d: ["y = sin(x)", "y = 0.5sin(2x)", "y = 2sin(x)"] },
+        { c: "y = sin(x - π)", f: x => Math.sin(x - Math.PI), cat: "trig", d: ["y = sin(x)", "y = -sin(x)", "y = cos(x)"] },
 
-            // Рисование одной функции с прогрессом (от 0 до 1)
-            function drawFunction(ctx, func, color, progress) {
-                if (!func || progress <= 0) return;
-                
-                const w = WIDTH, h = HEIGHT;
-                const step = (X_MAX - X_MIN) / w; // примерно 1 пиксель по x
-                
-                ctx.beginPath();
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 3;
-                
-                let firstPoint = true;
-                let prevY = null;
-                
-                // Рисуем только до progress * ширины
-                const maxX = X_MIN + (X_MAX - X_MIN) * progress;
-                
-                for (let px = 0; px <= w; px++) {
-                    const x = X_MIN + (px / w) * (X_MAX - X_MIN);
-                    if (x > maxX) break;
-                    
-                    let y;
-                    try {
-                        y = func(x);
-                    } catch (e) {
-                        prevY = null;
-                        firstPoint = true;
-                        continue;
-                    }
-                    
-                    if (y === null || y === undefined || isNaN(y) || !isFinite(y)) {
-                        prevY = null;
-                        firstPoint = true;
-                        continue;
-                    }
-                    
-                    const py = h - (y - Y_MIN) / (Y_MAX - Y_MIN) * h;
-                    
-                    if (py < 0 || py > h) {
-                        prevY = null;
-                        firstPoint = true;
-                        continue;
-                    }
-                    
-                    if (firstPoint) {
-                        ctx.moveTo(px, py);
-                        firstPoint = false;
-                    } else {
-                        ctx.lineTo(px, py);
-                    }
-                    prevY = y;
-                }
-                
-                ctx.stroke();
-            }
+        // Прочие: Модули, Гиперболы, Корни (76-100)
+        { c: "y = |x|", f: Math.abs, cat: "other", d: ["y = x", "y = x²", "y = -|x|"] },
+        { c: "y = -|x|", f: x => -Math.abs(x), cat: "other", d: ["y = |x|", "y = -x", "y = x²"] },
+        { c: "y = |x| + 2", f: x => Math.abs(x)+2, cat: "other", d: ["y = |x+2|", "y = |x|-2", "y = x+2"] },
+        { c: "y = |x - 3|", f: x => Math.abs(x-3), cat: "other", d: ["y = |x|-3", "y = |x+3|", "y = x-3"] },
+        { c: "y = 2|x|", f: x => 2*Math.abs(x), cat: "other", d: ["y = |2x|", "y = |x|+2", "y = 2x"] },
+        { c: "y = 1/x", f: x => 1/x, cat: "other", d: ["y = x", "y = -1/x", "y = |x|"] },
+        { c: "y = -1/x", f: x => -1/x, cat: "other", d: ["y = 1/x", "y = -x", "y = 1/x²"] },
+        { c: "y = 2/x", f: x => 2/x, cat: "other", d: ["y = 1/(2x)", "y = 2x", "y = 1/x + 2"] },
+        { c: "y = 1/(x-1)", f: x => 1/(x-1), cat: "other", d: ["y = 1/x - 1", "y = 1/(x+1)", "y = x-1"] },
+        { c: "y = √x", f: x => x >= 0 ? Math.sqrt(x) : null, cat: "other", d: ["y = x²", "y = x/2", "y = |x|"] },
+        { c: "y = -√x", f: x => x >= 0 ? -Math.sqrt(x) : null, cat: "other", d: ["y = √x", "y = √(-x)", "y = -x"] },
+        { c: "y = √(x+2)", f: x => x >= -2 ? Math.sqrt(x+2) : null, cat: "other", d: ["y = √x + 2", "y = √(x-2)", "y = x+2"] },
+        { c: "y = √x - 3", f: x => x >= 0 ? Math.sqrt(x)-3 : null, cat: "other", d: ["y = √(x-3)", "y = √x + 3", "y = x-3"] },
+        { c: "y = 2√x", f: x => x >= 0 ? 2*Math.sqrt(x) : null, cat: "other", d: ["y = √(2x)", "y = √x + 2", "y = 2x"] },
+        { c: "y = x³", f: x => x**3, cat: "other", d: ["y = x²", "y = 3x", "y = x"] },
+        { c: "y = -x³", f: x => -(x**3), cat: "other", d: ["y = x³", "y = -3x", "y = -x"] },
+        { c: "y = x³ + 1", f: x => x**3+1, cat: "other", d: ["y = (x+1)³", "y = x³-1", "y = 3x+1"] },
+        { c: "y = |x² - 4|", f: x => Math.abs(x*x-4), cat: "other", d: ["y = x²-4", "y = |x-4|", "y = x²"] },
+        { c: "y = 1/x²", f: x => 1/(x*x), cat: "other", d: ["y = 1/x", "y = x²", "y = -1/x²"] },
+        { c: "y = |sin(x)|", f: x => Math.abs(Math.sin(x)), cat: "other", d: ["y = sin(x)", "y = sin|x|", "y = cos(x)"] },
+        { c: "y = √(4 - x²)", f: x => (4-x*x) >= 0 ? Math.sqrt(4-x*x) : null, cat: "other", d: ["y = 4-x²", "y = √x", "y = x²-4"] },
+        { c: "y = |x| - 1", f: x => Math.abs(x)-1, cat: "other", d: ["y = |x-1|", "y = 1-|x|", "y = x-1"] },
+        { c: "y = 0.5/x", f: x => 0.5/x, cat: "other", d: ["y = 1/(2x)", "y = 2/x", "y = 0.5x"] },
+        { c: "y = ³√x", f: x => Math.cbrt(x), cat: "other", d: ["y = √x", "y = x/3", "y = x³"] },
+        { c: "y = 1 - |x|", f: x => 1-Math.abs(x), cat: "other", d: ["y = |x|-1", "y = |1-x|", "y = -|x|"] }
+    ];
 
-            // Перерисовать все графики в свободном режиме
-            function redrawFreeCanvas() {
-                const canvas = document.getElementById('free-canvas');
-                if (!canvas) return;
-                const ctx = canvas.getContext('2d');
-                drawGrid(ctx);
-                
-                freeGraphs.forEach((g, index) => {
-                    if (g.progress > 0) {
-                        drawFunction(ctx, g.func, g.color, g.progress);
-                    }
-                });
-            }
+    let state = {
+        tab: 'learn',
+        layers: [],
+        animProgress: 0,
+        isTrig: false,
+        test: { q: [], idx: 0, score: 0, userAnswers: [] }
+    };
 
-            // Анимация прогресса (для новых графиков)
-            function animateFreeGraphs() {
-                let anyLeft = false;
-                freeGraphs.forEach(g => {
-                    if (g.progress < 1) {
-                        anyLeft = true;
-                        g.progress = Math.min(1, g.progress + 0.02); // скорость анимации
-                    }
-                });
-                
-                redrawFreeCanvas();
-                
-                if (anyLeft) {
-                    animationFrame = requestAnimationFrame(animateFreeGraphs);
-                } else {
-                    if (animationFrame) {
-                        cancelAnimationFrame(animationFrame);
-                        animationFrame = null;
-                    }
-                }
-            }
+    const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6'];
 
-            // Добавить новый график в свободный режим
-            function addFreeGraph(exprStr) {
-                // Парсим выражение с помощью math.js
-                let func;
-                try {
-                    const compiled = math.compile(exprStr);
-                    func = (x) => compiled.evaluate({ x: x });
-                } catch (e) {
-                    alert('Ошибка в выражении: ' + e.message);
-                    return false;
-                }
-                
-                // Проверим, работает ли функция при x=0
-                try {
-                    func(0);
-                } catch {
-                    alert('Функция не может быть вычислена (например, деление на ноль)');
-                    return false;
-                }
-                
-                const color = COLORS[freeGraphs.length % COLORS.length];
-                freeGraphs.push({
-                    expr: exprStr,
-                    func: func,
-                    color: color,
-                    progress: 0
-                });
-                
-                // Запускаем анимацию, если ещё не запущена
-                if (animationFrame) cancelAnimationFrame(animationFrame);
-                animationFrame = requestAnimationFrame(animateFreeGraphs);
-                
-                updateFreeList();
-                return true;
-            }
+    // --- ОТРИСОВКА ---
+    function draw(canvas, layers, isTrig, progress = 1) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const xRange = isTrig ? Math.PI * 3 : 10;
+        const yRange = 10;
 
-            // Удалить график
-            function removeFreeGraph(index) {
-                freeGraphs.splice(index, 1);
-                if (freeGraphs.length === 0) {
-                    if (animationFrame) {
-                        cancelAnimationFrame(animationFrame);
-                        animationFrame = null;
-                    }
-                    const canvas = document.getElementById('free-canvas');
-                    if (canvas) {
-                        const ctx = canvas.getContext('2d');
-                        drawGrid(ctx);
-                    }
-                } else {
-                    // Сбрасываем прогресс оставшихся на 1 (они уже нарисованы полностью)
-                    freeGraphs.forEach(g => g.progress = 1);
-                    redrawFreeCanvas();
-                }
-                updateFreeList();
-            }
+        ctx.clearRect(0, 0, w, h);
 
-            // Обновить список функций под canvas
-            function updateFreeList() {
-                const listEl = document.getElementById('func-list');
-                if (!listEl) return;
-                
-                if (freeGraphs.length === 0) {
-                    listEl.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 20px;">Пока нет графиков. Добавьте первый!</p>';
-                    return;
-                }
-                
-                let html = '';
-                freeGraphs.forEach((g, i) => {
-                    html += `
-                        <div class="func-item">
-                            <span style="background: ${g.color}20; color: ${g.color};">${g.expr}</span>
-                            <button class="remove-func" data-index="${i}">✕</button>
-                        </div>
-                    `;
-                });
-                listEl.innerHTML = html;
-                
-                // Привязываем обработчики удаления
-                listEl.querySelectorAll('.remove-func').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        const index = e.target.dataset.index;
-                        if (index !== undefined) removeFreeGraph(parseInt(index));
-                    });
-                });
-            }
-
-            // ----- Тестовый режим -----
-            const questions = [
-                { correct: "y = 2x", func: x => 2*x, distractors: ["y = x", "y = 3x", "y = 2x + 1"] },
-                { correct: "y = x²", func: x => x*x, distractors: ["y = x³", "y = 2x²", "y = x² + 1"] },
-                { correct: "y = sin(x)", func: x => Math.sin(x), distractors: ["y = cos(x)", "y = 2sin(x)", "y = sin(2x)"] },
-                { correct: "y = |x|", func: x => Math.abs(x), distractors: ["y = x", "y = √x", "y = x²"] },
-                { correct: "y = 1/x", func: x => 1/x, distractors: ["y = x", "y = 1/x²", "y = -1/x"] }
-            ];
-
-            function generateTestQuestion() {
-                const q = { ...questions[Math.floor(Math.random() * questions.length)] };
-                // Перемешиваем варианты: правильный + дистракторы
-                const options = [q.correct, ...q.distractors];
-                for (let i = options.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [options[i], options[j]] = [options[j], options[i]];
-                }
-                return { ...q, options };
-            }
-
-            function renderTest() {
-                const q = generateTestQuestion();
-                testQuestion = q;
-                
-                const html = `
-                    <div class="canvas-container">
-                        <canvas id="test-canvas" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
-                    </div>
-                    <div class="info-text">Какой из вариантов соответствует этому графику?</div>
-                    <div class="options-grid" id="test-options">
-                        ${q.options.map(opt => `<div class="option-card" data-opt="${opt}">${opt}</div>`).join('')}
-                    </div>
-                    <div id="test-feedback" class="feedback"></div>
-                    <div class="button-group">
-                        <button class="btn btn-outline" id="next-test">Следующий вопрос ➜</button>
-                    </div>
-                `;
-                document.getElementById('content').innerHTML = html;
-                
-                const canvas = document.getElementById('test-canvas');
-                const ctx = canvas.getContext('2d');
-                drawGrid(ctx);
-                // Рисуем правильный график (полностью)
-                drawFunction(ctx, q.func, '#3b82f6', 1);
-                
-                // Обработчики вариантов
-                document.querySelectorAll('.option-card').forEach(card => {
-                    card.addEventListener('click', (e) => {
-                        const selected = e.target.dataset.opt;
-                        const feedbackDiv = document.getElementById('test-feedback');
-                        if (selected === q.correct) {
-                            feedbackDiv.textContent = '✅ Правильно! Молодец.';
-                            feedbackDiv.className = 'feedback correct';
-                        } else {
-                            feedbackDiv.textContent = `❌ Неверно. Попробуй ещё раз.`;
-                            feedbackDiv.className = 'feedback incorrect';
-                        }
-                    });
-                });
-                
-                document.getElementById('next-test').addEventListener('click', () => {
-                    renderTest();
-                });
-            }
-
-            // ----- Режим обучения (несколько шагов) -----
-            function renderLearning() {
-                const html = `
-                    <div class="step-card">
-                        <div class="step-title">📐 Шаг 1. Линейные функции</div>
-                        <p>График линейной функции y = kx + b — прямая линия. Коэффициент k отвечает за наклон, b — за сдвиг по y.</p>
-                        <div class="canvas-container" style="margin-top:16px;">
-                            <canvas id="learn-canvas1" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
-                        </div>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-title">📈 Шаг 2. Квадратичные функции</div>
-                        <p>y = x² — парабола. Если коэффициент при x² положительный, ветви вверх, если отрицательный — вниз.</p>
-                        <div class="canvas-container" style="margin-top:16px;">
-                            <canvas id="learn-canvas2" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
-                        </div>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-title">🌀 Шаг 3. Тригонометрия</div>
-                        <p>y = sin(x) — волна. Период 2π, амплитуда 1.</p>
-                        <div class="canvas-container" style="margin-top:16px;">
-                            <canvas id="learn-canvas3" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
-                        </div>
-                    </div>
-                `;
-                document.getElementById('content').innerHTML = html;
-                
-                // Рисуем примеры
-                const canvas1 = document.getElementById('learn-canvas1');
-                if (canvas1) {
-                    const ctx = canvas1.getContext('2d');
-                    drawGrid(ctx);
-                    drawFunction(ctx, x => 2*x + 1, '#3b82f6', 1);
-                }
-                
-                const canvas2 = document.getElementById('learn-canvas2');
-                if (canvas2) {
-                    const ctx = canvas2.getContext('2d');
-                    drawGrid(ctx);
-                    drawFunction(ctx, x => x*x - 2, '#ef4444', 1);
-                }
-                
-                const canvas3 = document.getElementById('learn-canvas3');
-                if (canvas3) {
-                    const ctx = canvas3.getContext('2d');
-                    drawGrid(ctx);
-                    drawFunction(ctx, x => Math.sin(x), '#10b981', 1);
-                }
-            }
-
-            // ----- Свободный режим -----
-            function renderFree() {
-                const html = `
-                    <div class="canvas-container">
-                        <canvas id="free-canvas" width="${WIDTH}" height="${HEIGHT}" style="width:100%; height:auto;"></canvas>
-                    </div>
-                    <div class="free-controls">
-                        <input type="text" id="func-input" placeholder="Например: 2*x, sin(x), x^2" value="2*x">
-                        <button class="btn btn-primary" id="add-func">➕ Добавить</button>
-                        <button class="btn btn-outline" id="clear-all">🗑 Очистить всё</button>
-                    </div>
-                    <div id="func-list" class="func-list">
-                        <!-- динамический список -->
-                    </div>
-                `;
-                document.getElementById('content').innerHTML = html;
-                
-                // Инициализация canvas
-                const canvas = document.getElementById('free-canvas');
-                if (canvas) {
-                    const ctx = canvas.getContext('2d');
-                    drawGrid(ctx);
-                }
-                
-                // Восстанавливаем список графиков, если он был (при переключении режима)
-                if (freeGraphs.length > 0) {
-                    // Сбрасываем прогресс для анимации заново? При возврате в режим показываем всё сразу.
-                    freeGraphs.forEach(g => g.progress = 1);
-                    redrawFreeCanvas();
-                }
-                updateFreeList();
-                
-                // Обработчики
-                document.getElementById('add-func').addEventListener('click', () => {
-                    const input = document.getElementById('func-input');
-                    const expr = input.value.trim();
-                    if (expr) {
-                        addFreeGraph(expr);
-                        input.value = ''; // очищаем для нового ввода
-                    }
-                });
-                
-                document.getElementById('clear-all').addEventListener('click', () => {
-                    freeGraphs = [];
-                    if (animationFrame) {
-                        cancelAnimationFrame(animationFrame);
-                        animationFrame = null;
-                    }
-                    const canvas = document.getElementById('free-canvas');
-                    if (canvas) {
-                        const ctx = canvas.getContext('2d');
-                        drawGrid(ctx);
-                    }
-                    updateFreeList();
-                });
-                
-                // Enter в поле ввода
-                document.getElementById('func-input').addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        document.getElementById('add-func').click();
-                    }
-                });
-            }
-
-            // ----- Переключение режимов -----
-            function setMode(mode) {
-                currentMode = mode;
-                // Обновляем активную кнопку
-                document.querySelectorAll('.mode-btn').forEach(btn => {
-                    const btnMode = btn.dataset.mode;
-                    if (btnMode === mode) {
-                        btn.classList.add('active');
-                    } else {
-                        btn.classList.remove('active');
-                    }
-                });
-                
-                // Останавливаем анимацию, если она была из другого режима
-                if (animationFrame) {
-                    cancelAnimationFrame(animationFrame);
-                    animationFrame = null;
-                }
-                
-                // Рендерим нужный режим
-                if (mode === 'learn') renderLearning();
-                else if (mode === 'test') renderTest();
-                else if (mode === 'free') renderFree();
-            }
-
-            // ----- Инициализация и обработчики навигации -----
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const mode = e.target.dataset.mode;
-                    setMode(mode);
-                });
-            });
+        // Сетка
+        ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
+        const step = isTrig ? Math.PI / 2 : 1;
+        for(let i = -20; i <= 20; i++) {
+            let val = i * step;
+            let px = w/2 + (val * (w / (xRange * 2)));
+            ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
             
-            // Стартуем с режима обучения
-            setMode('learn');
-        })();
-    </script>
+            let py = h/2 - (i * (h / (yRange * 2)));
+            ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+            if (i !== 0 && px > 0 && px < w) {
+                let label = isTrig ? (i % 2 === 0 ? (i/2)+'π' : i+'π/2') : i;
+                if (i % 2 === 0 || !isTrig) ctx.fillText(label, px + 2, h/2 + 12);
+            }
+            if (i !== 0 && py > 0 && py < h) ctx.fillText(i, w/2 + 5, py - 2);
+        }
+
+        // Оси
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        // Графики
+        layers.forEach(layer => {
+            ctx.strokeStyle = layer.color; ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            let first = true;
+            const limit = w * progress;
+
+            for(let px = 0; px <= limit; px++) {
+                let x = -xRange + (px/w) * (xRange * 2);
+                let y;
+                try { 
+                    y = typeof layer.f === 'function' ? layer.f(x) : layer.f.evaluate({x}); 
+                } catch(e) { y = null; }
+
+                if (y === null || isNaN(y) || Math.abs(y) > 40) { first = true; continue; }
+                let py = h/2 - (y * (h / (yRange * 2)));
+                
+                if (first) { ctx.moveTo(px, py); first = false; }
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+        });
+    }
+
+    function animate() {
+        if (state.animProgress < 1) {
+            state.animProgress += 0.035;
+            const canvas = document.getElementById('main-canvas');
+            if (canvas) draw(canvas, state.layers, state.isTrig, state.animProgress);
+            requestAnimationFrame(animate);
+        }
+    }
+
+    // --- ВКЛАДКИ ---
+    function setTab(t) {
+        state.tab = t;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.id === 'btn-'+t));
+        const view = document.getElementById('app-content');
+
+        if (t === 'learn') {
+            view.innerHTML = `
+                <div class="theory-section">
+                    <div class="theory-grid">
+                        <div class="theory-info">
+                            <span class="formula-tag">y = kx + b</span>
+                            <h2>1. Линейная функция</h2>
+                            <ul>
+                                <li><b>Прямая линия</b>. Проходит через (0, b).</li>
+                                <li><b>k > 0</b>: Возрастает (подъем).</li>
+                                <li><b>k < 0</b>: Убывает (спуск).</li>
+                            </ul>
+                        </div>
+                        <div class="canvas-container"><canvas id="c-lin" width="500" height="300"></canvas></div>
+                    </div>
+                </div>
+                <div class="theory-section">
+                    <div class="theory-grid">
+                        <div class="theory-info">
+                            <span class="formula-tag">y = ax² + c</span>
+                            <h2>2. Парабола</h2>
+                            <ul>
+                                <li><b>a > 0</b>: Ветви вверх ("чаша").</li>
+                                <li><b>a < 0</b>: Ветви вниз ("купол").</li>
+                                <li>Вершина смещается по оси Y параметром <b>c</b>.</li>
+                            </ul>
+                        </div>
+                        <div class="canvas-container"><canvas id="c-par" width="500" height="300"></canvas></div>
+                    </div>
+                </div>
+                <div class="theory-section">
+                    <div class="theory-grid">
+                        <div class="theory-info">
+                            <span class="formula-tag">y = sin(x)</span>
+                            <h2>3. Синусоида</h2>
+                            <ul>
+                                <li>Периодическая волна.</li>
+                                <li>Диапазон значений от -1 до 1.</li>
+                                <li><b>sin(0) = 0</b> — проходит через начало координат.</li>
+                            </ul>
+                        </div>
+                        <div class="canvas-container"><canvas id="c-trig" width="500" height="300"></canvas></div>
+                    </div>
+                </div>
+            `;
+            setTimeout(() => {
+                draw(document.getElementById('c-lin'), [{f: x => x+2, color: '#3b82f6'}], false);
+                draw(document.getElementById('c-par'), [{f: x => x*x-3, color: '#ef4444'}], false);
+                draw(document.getElementById('c-trig'), [{f: Math.sin, color: '#10b981'}], true);
+            }, 50);
+
+        } else if (t === 'free') {
+            view.innerHTML = `
+                <div class="lab-ui">
+                    <div class="input-box">
+                        <input type="text" id="f-in" placeholder="Введите формулу (напр: sin(x) + x/2)">
+                        <button class="btn" onclick="addLayer()">Нарисовать</button>
+                    </div>
+                    <div class="layer-list" id="layer-list"></div>
+                    <div class="canvas-container"><canvas id="main-canvas" width="1000" height="600"></canvas></div>
+                </div>
+            `;
+            updateLab();
+        } else if (t === 'test') {
+            startTest();
+        }
+    }
+
+    // --- ЛОГИКА ЛАБОРАТОРИИ ---
+    window.addLayer = function() {
+        const val = document.getElementById('f-in').value;
+        if (!val) return;
+        try {
+            const node = math.compile(val);
+            if (val.match(/sin|cos|tg|cot/)) state.isTrig = true;
+            state.layers.push({ id: Date.now(), raw: val, f: node, color: COLORS[state.layers.length % COLORS.length] });
+            document.getElementById('f-in').value = '';
+            state.animProgress = 0;
+            updateLab();
+            animate();
+        } catch(e) { alert("Ошибка! Проверьте формулу."); }
+    };
+
+    window.removeLayer = function(id) {
+        state.layers = state.layers.filter(l => l.id !== id);
+        if (!state.layers.some(l => l.raw.match(/sin|cos|tg|cot/))) state.isTrig = false;
+        state.animProgress = 0;
+        updateLab();
+        animate();
+    };
+
+    function updateLab() {
+        const list = document.getElementById('layer-list');
+        if (!list) return;
+        list.innerHTML = state.layers.map(l => `
+            <div class="layer" style="color: ${l.color}" onclick="removeLayer(${l.id})">${l.raw}</div>
+        `).join('');
+        const canvas = document.getElementById('main-canvas');
+        draw(canvas, state.layers, state.isTrig);
+    }
+
+    // --- ЛОГИКА ТЕСТА ---
+    function startTest() {
+        // Выбираем 20 случайных вопросов из 100 для одного теста
+        const shuffled = [...bank].sort(() => 0.5 - Math.random()).slice(0, 20);
+        state.test = { q: shuffled, idx: 0, score: 0, userAnswers: [] };
+        renderTest();
+    }
+
+    function renderTest() {
+        const view = document.getElementById('app-content');
+        const q = state.test.q[state.test.idx];
+        
+        if (!q) {
+            renderResults(view);
+            return;
+        }
+
+        const opts = [q.c, ...q.d].sort(() => 0.5 - Math.random());
+        
+        view.innerHTML = `
+            <div class="test-view">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px">
+                    <h3>Вопрос ${state.test.idx + 1} / 20</h3>
+                    <span style="color:#64748b">Счет: ${state.test.score}</span>
+                </div>
+                <div class="canvas-container"><canvas id="test-canvas" width="800" height="450"></canvas></div>
+                <div class="options-grid">
+                    ${opts.map(o => `<div class="option" onclick="checkAnswer('${o}', this)">${o}</div>`).join('')}
+                </div>
+                <button class="btn" id="next-btn" style="display:none; margin: 30px auto 0" onclick="nextQuestion()">Далее ➜</button>
+            </div>
+        `;
+        draw(document.getElementById('test-canvas'), [{f: q.f, color: '#3b82f6'}], q.cat === 'trig');
+    }
+
+    window.checkAnswer = function(val, el) {
+        const q = state.test.q[state.test.idx];
+        const isCorrect = val === q.c;
+        
+        state.test.userAnswers.push({ question: q.c, answer: val, correct: isCorrect });
+        if (isCorrect) state.test.score++;
+
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.style.pointerEvents = 'none';
+            if (opt.innerText === q.c) opt.classList.add('correct');
+            else if (opt.innerText === val) opt.classList.add('wrong');
+        });
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    window.nextQuestion = function() {
+        state.test.idx++;
+        renderTest();
+    }
+
+    function renderResults(view) {
+        let listHtml = state.test.userAnswers.map((item, i) => `
+            <div class="result-item ${item.correct ? 'pass' : 'fail'}">
+                <div>
+                    <strong>#${i+1}</strong> 
+                    <code>${item.question}</code>
+                </div>
+                <div>
+                    ${!item.correct ? `<span style="font-size:0.8rem; margin-right:10px">Ваш ответ: ${item.answer}</span>` : ''}
+                    <span class="badge ${item.correct ? 'badge-right' : 'badge-wrong'}">${item.correct ? 'Верно' : 'Ошибка'}</span>
+                </div>
+            </div>
+        `).join('');
+
+        view.innerHTML = `
+            <div class="test-view">
+                <h2 style="text-align:center">Итоги теста</h2>
+                <div style="text-align:center; font-size:3rem; font-weight:800; margin: 20px 0; color: var(--accent)">
+                    ${state.test.score} / 20
+                </div>
+                <div class="results-summary">
+                    <h4 style="margin-bottom:15px">Детальный разбор:</h4>
+                    ${listHtml}
+                </div>
+                <div style="text-align:center; margin-top:30px">
+                    <button class="btn" onclick="startTest()">Начать заново</button>
+                </div>
+            </div>
+        `;
+    }
+
+    window.onload = () => setTab('learn');
+</script>
+
 </body>
 </html>
+
